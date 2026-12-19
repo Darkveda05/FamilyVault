@@ -1,8 +1,8 @@
 # FamilyVault
 
 FamilyVault is a private, self-hosted vault for your family's important records: family
-members, documents, medical and health, property, finances, emergency information, education,
-estate, important dates and more. Everything stays on your own server. Documents are
+members, documents, a phonebook, medical and health, property, finances, emergency information,
+education, estate, important dates and more. Everything stays on your own server. Documents are
 encrypted, every user signs in with their own account (two-factor authentication supported),
 and backups are encrypted.
 
