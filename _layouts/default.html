@@ -1,0 +1,120 @@
+{%- comment -%}
+  The website is README.md in this frame: what stands before its first "##" is the top of the page,
+  every "##" is a section, and every picture opens large. Nothing is loaded from other websites.
+{%- endcomment -%}
+{%- assign repo = 'https://github.com/Darkveda05/FamilyVault' -%}
+{%- capture license -%}href="{{ repo }}/blob/main/LICENSE"{%- endcapture -%}
+{%- assign bits = content | replace: 'href="LICENSE"', license | split: '<img ' -%}
+{%- capture html -%}
+  {{- bits[0] -}}
+  {%- for bit in bits offset:1 -%}
+    {%- assign tag = bit | split: '>' | first -%}
+    {%- assign src = tag | split: 'src="' | last | split: '"' | first -%}
+    <a class="shot" href="{{ src }}"><img {% unless forloop.first %}loading="lazy" {% endunless %}{{ tag }}></a>
+    {{- bit | remove_first: tag | remove_first: '>' -}}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign parts = html | split: '<h2 ' -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site.title }}: {{ site.tagline }}</title>
+<meta name="description" content="{{ site.description }}">
+<link rel="canonical" href="{{ '/' | absolute_url }}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e4843">
+<link rel="icon" href="{{ '/assets/logo.svg' | relative_url }}" type="image/svg+xml">
+<link rel="icon" href="{{ '/assets/icon.png' | relative_url }}" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="{{ '/assets/icon.png' | relative_url }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ site.title }}: {{ site.tagline }}">
+<meta property="og:description" content="{{ site.description }}">
+<meta property="og:url" content="{{ '/' | absolute_url }}">
+<meta property="og:image" content="{{ '/assets/share.jpg' | absolute_url }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The FamilyVault dashboard with a made-up family">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <img src="{{ '/assets/logo.svg' | relative_url }}" width="48" height="48" alt="">
+    <nav aria-label="On this page">
+      {% if html contains 'id="preview"' %}<a href="#preview">Preview</a>{% endif %}
+      {% if html contains 'id="install"' %}<a href="#install">Install</a>{% endif %}
+      <a href="{{ repo }}">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap intro">
+    {{ parts[0] }}
+    <p class="actions">
+      {% if html contains 'id="install"' %}<a class="btn" href="#install">Install it on your server</a>{% endif %}
+      <a class="btn plain" href="{{ repo }}">See it on GitHub</a>
+    </p>
+  </div>
+  <svg class="waves" viewBox="0 0 268 130" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 54C52 26 104 34 152 56s84 28 116 10V130H0Z" fill="#14b8a6" fill-opacity=".3"/>
+    <path d="M0 78C46 58 94 64 142 82s86 18 126 0V130H0Z" fill="#2dd4bf" fill-opacity=".38"/>
+    <path d="M0 100C52 88 100 92 150 104s80 8 118-2V130H0Z" fill="#5eead4" fill-opacity=".5"/>
+  </svg>
+</header>
+<main id="main" class="wrap">
+{% for part in parts offset:1 %}{% assign id = part | split: '"' %}
+<section class="s-{{ id[1] }}">
+<h2 {{ part }}
+</section>
+{% endfor %}
+</main>
+<footer class="wrap">
+  <p>This page shows the <a href="{{ repo }}#readme">README on GitHub</a>.</p>
+</footer>
+<dialog class="viewer" aria-label="Picture">
+  <form method="dialog"><button class="btn">Close</button></form>
+  <div class="pan"><img src="data:," alt=""></div>
+</dialog>
+<script>
+(function () {
+  // A picture opens large on this page. Without this script its link opens the file itself.
+  var viewer = document.querySelector('.viewer'), big = viewer.querySelector('img');
+  if (viewer.showModal) {
+    document.querySelectorAll('a.shot').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        var small = link.querySelector('img');
+        big.src = link.href;
+        big.alt = small.alt;
+        viewer.classList.toggle('tall', small.naturalHeight > small.naturalWidth);
+        viewer.showModal();
+      });
+    });
+    viewer.querySelector('.pan').addEventListener('click', function () { viewer.close(); });
+  }
+  if (navigator.clipboard) {
+    document.querySelectorAll('div.highlight').forEach(function (box) {
+      var button = document.createElement('button'), text = box.querySelector('pre').textContent.trim();
+      if (text.indexOf('uninstall') !== -1) return; // a choice of two, and one deletes all data: never copied together
+      button.type = 'button';
+      button.className = 'copy';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-live', 'polite');
+      button.addEventListener('click', function () {
+        navigator.clipboard.writeText(text).then(function () {
+          button.textContent = 'Copied';
+          setTimeout(function () { button.textContent = 'Copy'; }, 1600);
+        });
+      });
+      box.appendChild(button);
+    });
+  }
+})();
+</script>
+</body>
+</html>

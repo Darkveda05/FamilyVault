@@ -1,0 +1,13 @@
+# The website https://darkveda05.github.io/FamilyVault/ (GitHub Pages) is README.md, shown in
+# _layouts/default.html. Change README.md and the website follows by itself.
+title: FamilyVault
+tagline: a private, self-hosted vault for your family's records
+description: >-
+  Family members, documents, a phonebook, medical and health, property, finances, emergency
+  information and more, on your own server. Documents and backups are encrypted.
+url: https://darkveda05.github.io
+baseurl: /FamilyVault
+exclude: [install.sh, LICENSE]
+theme: null # GitHub's stock look is not used
+readme_index:
+  remove_originals: true
